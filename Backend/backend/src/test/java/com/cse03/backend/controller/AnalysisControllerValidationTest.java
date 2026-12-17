@@ -11,6 +11,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.mockito.Mockito.mock;
@@ -50,5 +51,13 @@ class AnalysisControllerValidationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error")
                         .value("Unable to create analysis for resume: 7"));
+    }
+
+    @Test
+    void shouldRejectAnalysisScoresOutsideAllowedRange() throws Exception {
+        mockMvc.perform(patch("/api/v1/analyses/11/result")
+                        .contentType(APPLICATION_JSON)
+                        .content("{\"atsScore\":101,\"grammarScore\":90,\"structureScore\":90}"))
+                .andExpect(status().isBadRequest());
     }
 }

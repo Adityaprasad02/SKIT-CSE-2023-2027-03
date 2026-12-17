@@ -1,6 +1,7 @@
 package com.cse03.backend.service.impl;
 
 import com.cse03.backend.dto.request.AnalysisRequest;
+import com.cse03.backend.dto.request.AnalysisResultRequest;
 import com.cse03.backend.dto.response.AnalysisResponse;
 import com.cse03.backend.entity.AnalysisResult;
 import com.cse03.backend.entity.Resume;
@@ -154,5 +155,42 @@ class AnalysisServiceImplTest {
 
         assertThatThrownBy(() -> analysisService.updateStatus(11L, AnalysisStatus.COMPLETED))
                 .isInstanceOf(InvalidStateException.class);
+    }
+
+    @Test
+    void shouldPersistScoresAndCompleteProcessingAnalysis() {
+        AnalysisResult analysis = AnalysisResult.builder()
+                .id(11L)
+                .resume(Resume.builder().id(7L).build())
+                .status(AnalysisStatus.PROCESSING)
+                .build();
+        when(analysisResultRepository.findById(11L)).thenReturn(Optional.of(analysis));
+        when(analysisResultRepository.save(analysis)).thenReturn(analysis);
+        AnalysisResultRequest request = new AnalysisResultRequest();
+        request.setAtsScore(82.5);
+        request.setGrammarScore(90.0);
+        request.setStructureScore(88.0);
+
+        AnalysisResponse response = analysisService.completeAnalysis(11L, request);
+
+        assertThat(response.getStatus()).isEqualTo(AnalysisStatus.COMPLETED);
+        assertThat(response.getAtsScore()).isEqualTo(82.5);
+        assertThat(analysis.getGrammarScore()).isEqualTo(90.0);
+        assertThat(analysis.getStructureScore()).isEqualTo(88.0);
+        verify(analysisResultRepository).save(analysis);
+    }
+
+    @Test
+    void shouldRequireScoresBeforeStatusCanBeSetToCompleted() {
+        AnalysisResult analysis = AnalysisResult.builder()
+                .id(11L)
+                .resume(Resume.builder().id(7L).build())
+                .status(AnalysisStatus.PROCESSING)
+                .build();
+        when(analysisResultRepository.findById(11L)).thenReturn(Optional.of(analysis));
+
+        assertThatThrownBy(() -> analysisService.updateStatus(11L, AnalysisStatus.COMPLETED))
+                .isInstanceOf(InvalidStateException.class)
+                .hasMessage("Analysis scores are required before completion");
     }
 }

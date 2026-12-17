@@ -3,6 +3,8 @@ package com.cse03.backend.entity;
 import com.cse03.backend.entity.enums.ResumeStatus;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -32,6 +34,12 @@ public class Resume {
 
     @Enumerated(EnumType.STRING)
     private ResumeStatus status;
+
+    @ElementCollection
+    @CollectionTable(name = "resume_skills", joinColumns = @JoinColumn(name = "resume_id"))
+    @Column(name = "skill", nullable = false, length = 100)
+    @Builder.Default
+    private Set<String> extractedSkills = new HashSet<>();
 
     private LocalDateTime uploadedAt;
 
