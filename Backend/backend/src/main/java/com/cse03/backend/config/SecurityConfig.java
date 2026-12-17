@@ -53,7 +53,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests ( (
                         request ) ->
                         request.requestMatchers (
-                                        "/login/**" , "/signup/**" , "/h2-console/**" , "/logout/" , "/api/v1/health" , "/oauth2/**" , "/oauth/**"
+                                        "/login/**", "/signup/**", "/h2-console/**", "/logout/",
+                                        "/api/v1/health", "/oauth2/**", "/oauth/**",
+                                        "/actuator/health/**", "/actuator/info"
                                 ).permitAll ( )
                                 .anyRequest ( ).authenticated ( )
                 )

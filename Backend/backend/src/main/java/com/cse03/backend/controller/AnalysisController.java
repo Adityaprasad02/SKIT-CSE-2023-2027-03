@@ -2,6 +2,7 @@ package com.cse03.backend.controller;
 
 
 import com.cse03.backend.dto.request.AnalysisRequest;
+import com.cse03.backend.dto.request.AnalysisResultRequest;
 import com.cse03.backend.dto.request.AnalysisStatusRequest;
 import com.cse03.backend.dto.response.AnalysisResponse;
 import com.cse03.backend.dto.response.ApiResponse;
@@ -76,6 +77,14 @@ public class AnalysisController {
             @Valid @RequestBody AnalysisStatusRequest request) {
         AnalysisResponse response = analysisService.updateStatus(id, request.getStatus());
         return ResponseEntity.ok(ApiResponse.success("Analysis status updated successfully", response));
+    }
+
+    @PatchMapping("/analyses/{id}/result")
+    public ResponseEntity<ApiResponse<AnalysisResponse>> completeAnalysis(
+            @PathVariable Long id,
+            @Valid @RequestBody AnalysisResultRequest request) {
+        AnalysisResponse response = analysisService.completeAnalysis(id, request);
+        return ResponseEntity.ok(ApiResponse.success("Analysis completed successfully", response));
     }
     
 }

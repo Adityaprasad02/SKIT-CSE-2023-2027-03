@@ -1,6 +1,7 @@
 package com.cse03.backend.service.impl;
 
 import com.cse03.backend.dto.request.AnalysisRequest;
+import com.cse03.backend.dto.request.AnalysisResultRequest;
 import com.cse03.backend.dto.response.AnalysisResponse;
 import com.cse03.backend.entity.AnalysisResult;
 import com.cse03.backend.entity.Resume;
@@ -90,8 +91,34 @@ public class AnalysisServiceImpl implements AnalysisService {
             throw new InvalidStateException("Cannot transition analysis " + id
                     + " from " + analysis.getStatus() + " to " + requestedStatus);
         }
+        if (requestedStatus == AnalysisStatus.COMPLETED && !hasScores(analysis)) {
+            throw new InvalidStateException("Analysis scores are required before completion");
+        }
         analysis.setStatus(requestedStatus);
         return AnalysisMapper.toResponse(analysisResultRepository.save(analysis));
+    }
+
+    @Override
+    @Transactional
+    public AnalysisResponse completeAnalysis(Long id, AnalysisResultRequest request) {
+        AnalysisResult analysis = analysisResultRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Analysis not found with id: " + id));
+        validateOwnership(analysis.getResume());
+        if (analysis.getStatus() != AnalysisStatus.PROCESSING) {
+            throw new InvalidStateException("Analysis " + id + " must be processing before results are submitted");
+        }
+        analysis.setAtsScore(request.getAtsScore());
+        analysis.setGrammarScore(request.getGrammarScore());
+        analysis.setStructureScore(request.getStructureScore());
+        analysis.setStatus(AnalysisStatus.COMPLETED);
+        return AnalysisMapper.toResponse(analysisResultRepository.save(analysis));
+    }
+
+    private boolean hasScores(AnalysisResult analysis) {
+        return analysis.getAtsScore() != null
+                && analysis.getGrammarScore() != null
+                && analysis.getStructureScore() != null;
     }
 
     private Resume findResume(Long resumeId) {
